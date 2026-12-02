@@ -1,19 +1,15 @@
-# Visualize Data with a Bar Chart — D3.js
+# TP Data Viz - Bar Chart
 
-TP individuel INF2353M — Data Visualization.
+Le but du TP est de représenter l'évolution du PIB des États-Unis entre 1947 et 2015 avec D3.js.
 
-Graphique en barres du PIB trimestriel des États-Unis, de 1947 à 2015.
-D3.js construit les axes, les échelles et les barres SVG à partir du fichier JSON.
-Le survol affiche la date et la valeur dans une infobulle placée près de la souris.
+On a une barre par trimestre, avec la date en abscisse et le PIB en ordonnée. Au survol d'une barre, on retrouve la date et la valeur du PIB.
 
-- Données : [freeCodeCamp / FRED](https://github.com/freeCodeCamp/ProjectReferenceData/blob/master/GDP-data.json)
-- Bibliothèque : D3.js 7.9.0
-- Consigne : [freeCodeCamp — Visualize Data with a Bar Chart](https://www.freecodecamp.org/learn/data-visualization/data-visualization-projects/visualize-data-with-a-bar-chart)
+Pour lancer le projet en local : `python3 -m http.server 8000`, puis ouvrir http://localhost:8000.
 
-En local : `python3 -m http.server 8000`, puis ouvrir http://localhost:8000.
+Données : [FreeCodeCamp / FRED](https://github.com/freeCodeCamp/ProjectReferenceData/blob/master/GDP-data.json).
 
-Le code a été préparé avec l'aide de ChatGPT.
+Bibliothèque : D3.js 7.9.0. Code préparé avec l'aide de ChatGPT, à relire avant rendu.
 
-## Vérification
+Tests FreeCodeCamp en local : 14/14 réussis (0 erreur).
 
-Suite officielle FreeCodeCamp (D3: Bar Chart) : 14/14 tests réussis, 0 échec.
+Pour vérifier les tests : sélectionner D3: Bar Chart dans le panneau FreeCodeCamp, puis cliquer sur Run Tests.

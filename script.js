@@ -1,102 +1,96 @@
-const width = 1040;
-const height = 510;
-const margin = { top: 20, right: 24, bottom: 60, left: 91 };
-const plotWidth = width - margin.left - margin.right;
-const plotHeight = height - margin.top - margin.bottom;
+const w = 1000;
+const h = 500;
+const margin = { top: 20, right: 25, bottom: 60, left: 85 };
+const width = w - margin.left - margin.right;
+const height = h - margin.top - margin.bottom;
+
+const svg = d3.select("#chart")
+  .append("svg")
+  .attr("width", w)
+  .attr("height", h)
+  .attr("viewBox", [0, 0, w, h]);
+
+const graph = svg.append("g")
+  .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
 const tooltip = d3.select("#tooltip");
-const formatValue = d3.format(",.1f");
 
-d3.json("GDP-data.json").then(({ data }) => {
-  const values = data.map(([date, gdp]) => ({
-    date,
-    time: d3.utcParse("%Y-%m-%d")(date),
-    gdp
-  }));
+d3.json("GDP-data.json").then(json => {
+  const data = json.data;
+  const dates = data.map(d => new Date(d[0]));
 
-  // Each observation corresponds to a quarter.
-  const end = d3.utcMonth.offset(values[values.length - 1].time, 3);
-  const x = d3.scaleUtc()
-    .domain([values[0].time, end])
-    .range([0, plotWidth]);
-  const y = d3.scaleLinear()
-    .domain([0, d3.max(values, d => d.gdp)])
+  // Echelles : les dates sur X et le PIB sur Y
+  const xScale = d3.scaleUtc()
+    .domain([dates[0], d3.utcMonth.offset(dates[dates.length - 1], 3)])
+    .range([0, width]);
+
+  const yScale = d3.scaleLinear()
+    .domain([0, d3.max(data, d => d[1])])
     .nice()
-    .range([plotHeight, 0]);
+    .range([height, 0]);
 
-  const svg = d3.select("#chart").append("svg")
-    .attr("width", width)
-    .attr("height", height)
-    .attr("viewBox", [0, 0, width, height])
-    .attr("aria-label", "Bar chart of US GDP from 1947 to 2015");
+  const xAxis = d3.axisBottom(xScale)
+    .ticks(d3.utcYear.every(5))
+    .tickFormat(d3.utcFormat("%Y"));
 
-  const plot = svg.append("g")
-    .attr("transform", `translate(${margin.left},${margin.top})`);
+  const yAxis = d3.axisLeft(yScale);
 
-  plot.append("g").attr("class", "grid")
-    .attr("aria-hidden", "true")
-    .call(d3.axisLeft(y).ticks(8).tickSize(-plotWidth).tickFormat(""));
-
-  plot.append("g")
+  graph.append("g")
     .attr("id", "x-axis")
-    .attr("transform", `translate(0,${plotHeight})`)
-    .call(d3.axisBottom(x).ticks(d3.utcYear.every(5)).tickFormat(d3.utcFormat("%Y")));
+    .attr("transform", "translate(0," + height + ")")
+    .call(xAxis);
 
-  plot.append("g")
+  graph.append("g")
     .attr("id", "y-axis")
-    .call(d3.axisLeft(y).ticks(8).tickFormat(d3.format(",")));
+    .call(yAxis);
 
-  svg.append("text").attr("class", "axis-label")
-    .attr("x", margin.left + plotWidth / 2)
-    .attr("y", height - 14)
+  svg.append("text")
+    .attr("x", w / 2)
+    .attr("y", h - 15)
     .attr("text-anchor", "middle")
     .text("Year");
 
-  svg.append("text").attr("class", "axis-label")
-    .attr("transform", `translate(19,${margin.top + plotHeight / 2}) rotate(-90)`)
+  svg.append("text")
+    .attr("transform", "translate(20," + h / 2 + ") rotate(-90)")
     .attr("text-anchor", "middle")
-    .text("GDP (billions of US dollars)");
+    .text("GDP (billions of dollars)");
 
-  function moveTooltip(event, bar) {
-    const rect = bar.getBoundingClientRect();
-    const px = event.type === "focus" ? rect.left + rect.width / 2 : event.clientX;
-    const py = event.type === "focus" ? rect.top : event.clientY;
-    const box = tooltip.node().getBoundingClientRect();
-    const left = px + 14 + box.width > window.innerWidth ? px - box.width - 14 : px + 14;
-    const top = py + 14 + box.height > window.innerHeight ? py - box.height - 14 : py + 14;
-    tooltip.style("left", Math.max(5, left) + "px")
-      .style("top", Math.max(5, top) + "px");
-  }
-
-  function showTooltip(event, d) {
-    const quarter = Math.floor(d.time.getUTCMonth() / 3) + 1;
-    tooltip.attr("data-date", d.date).attr("aria-hidden", "false")
-      .html(`<strong>${d.time.getUTCFullYear()} · Q${quarter}</strong>$ ${formatValue(d.gdp)} billion`)
-      .style("visibility", "visible").style("opacity", 1);
-    moveTooltip(event, this);
-  }
-
-  function hideTooltip() {
-    tooltip.attr("aria-hidden", "true").style("visibility", "hidden").style("opacity", 0);
-  }
-
-  plot.selectAll("rect.bar").data(values).join("rect")
+  // Une barre pour chaque trimestre
+  graph.selectAll("rect")
+    .data(data)
+    .enter()
+    .append("rect")
     .attr("class", "bar")
-    .attr("data-date", d => d.date)
-    .attr("data-gdp", d => d.gdp)
-    .attr("x", d => x(d.time))
-    .attr("y", d => y(d.gdp))
-    .attr("width", d => Math.max(1, x(d3.utcMonth.offset(d.time, 3)) - x(d.time) - 0.35))
-    .attr("height", d => plotHeight - y(d.gdp))
-    .attr("tabindex", 0)
-    .attr("aria-label", d => `${d.date}: ${formatValue(d.gdp)} billion US dollars`)
-    .on("mouseover", showTooltip)
-    .on("mousemove", function(event) { moveTooltip(event, this); })
-    .on("mouseout", hideTooltip)
-    .on("focus", showTooltip)
-    .on("blur", hideTooltip);
-
-  d3.select("#status").remove();
-}).catch(error => {
-  d3.select("#status").text("Unable to load GDP data.");
-  console.error(error);
+    .attr("data-date", d => d[0])
+    .attr("data-gdp", d => d[1])
+    .attr("x", d => xScale(new Date(d[0])))
+    .attr("y", d => yScale(d[1]))
+    .attr("width", width / data.length - 0.4)
+    .attr("height", d => height - yScale(d[1]))
+    .on("mouseover", (event, d) => {
+      tooltip.attr("data-date", d[0])
+        .style("visibility", "visible")
+        .style("opacity", 1)
+        .html(d[0] + "<br>GDP : $" + d3.format(",.1f")(d[1]) + " billion");
+      moveTooltip(event);
+    })
+    .on("mousemove", moveTooltip)
+    .on("mouseout", () => {
+      tooltip.style("visibility", "hidden").style("opacity", 0);
+    });
+}).catch(() => {
+  d3.select("#chart").text("Unable to load GDP data.");
 });
+
+// On place le tooltip juste a cote de la souris
+function moveTooltip(event) {
+  const rect = tooltip.node().getBoundingClientRect();
+  let x = event.clientX + 12;
+  let y = event.clientY + 12;
+
+  if (x + rect.width > window.innerWidth) x = event.clientX - rect.width - 12;
+  if (y + rect.height > window.innerHeight) y = event.clientY - rect.height - 12;
+
+  tooltip.style("left", Math.max(0, x) + "px")
+    .style("top", Math.max(0, y) + "px");
+}

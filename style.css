@@ -1,19 +1,49 @@
-* { box-sizing: border-box; }
-body { margin: 0; background: #f4f6f8; color: #172433; font-family: Arial, sans-serif; }
-main { max-width: 1140px; margin: 32px auto; padding: 28px 32px 22px; background: white; border: 1px solid #dce2e8; border-radius: 8px; }
-h1 { margin: 0; font-size: 30px; font-weight: 600; }
-.subtitle { margin: 8px 0 24px; color: #526170; }
-#chart { overflow-x: auto; }
-svg { display: block; width: 100%; height: auto; min-width: 680px; }
-.tick text { font-size: 12px; fill: #344454; }
-.axis-label { font-size: 13px; fill: #344454; }
-.grid line { stroke: #e4e9ee; }
-.grid path { display: none; }
-.bar { fill: #377c9c; cursor: crosshair; }
-.bar:hover, .bar:focus { fill: #b94c23; outline: none; }
-#tooltip { position: fixed; visibility: hidden; opacity: 0; background: #172433; color: white; padding: 10px 13px; border-radius: 5px; font-size: 13px; line-height: 1.6; pointer-events: none; z-index: 20; box-shadow: 0 3px 12px #0002; }
-#tooltip strong { display: block; }
-.source, .hint, #status { font-size: 13px; color: #526170; }
-.hint { margin-bottom: 0; }
-a { color: #24617e; }
-@media (max-width: 720px) { main { margin: 12px; padding: 20px 14px; } h1 { font-size: 24px; } }
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  margin: 30px 15px;
+  color: #222;
+}
+
+h1 {
+  font-size: 26px;
+}
+
+#chart {
+  overflow-x: auto;
+}
+
+svg {
+  max-width: 100%;
+  min-width: 650px;
+  height: auto;
+}
+
+.bar {
+  fill: steelblue;
+}
+
+.bar:hover {
+  fill: orange;
+}
+
+.tick text {
+  font-size: 12px;
+}
+
+#tooltip {
+  position: fixed;
+  visibility: hidden;
+  opacity: 0;
+  background: #333;
+  color: white;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  text-align: left;
+  pointer-events: none;
+}
+
+p {
+  font-size: 13px;
+}
