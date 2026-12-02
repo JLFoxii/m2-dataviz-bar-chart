@@ -13,3 +13,7 @@ Le survol affiche la date et la valeur dans une infobulle placée près de la so
 En local : `python3 -m http.server 8000`, puis ouvrir http://localhost:8000.
 
 Le code a été préparé avec l'aide de ChatGPT.
+
+## Vérification
+
+Suite officielle FreeCodeCamp (D3: Bar Chart) : 14/14 tests réussis, 0 échec.
